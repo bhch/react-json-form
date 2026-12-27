@@ -384,7 +384,7 @@ export function getArrayFormRow(args) {
         );
     }
 
-    return [...rows, ...groups];
+    return [].concat(rows, groups);
 }
 
 
