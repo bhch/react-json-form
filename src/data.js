@@ -51,10 +51,10 @@ export function getBlankObject(schema, getRef) {
     }
 
     if (schema.hasOwnProperty('oneOf'))
-        keys = {...keys, ...getBlankObject(schema.oneOf[0])};
+        keys = {...keys, ...getBlankOneOf(schema, getRef)};
     
     if (schema.hasOwnProperty('anyOf'))
-        keys = {...keys, ...getBlankObject(schema.anyOf[0])};
+        keys = {...keys, ...getBlankAnyOf(schema, getRef)};
 
     if (schema.hasOwnProperty('allOf')) {
         for (let i = 0; i < schema.allOf.length; i++) {
@@ -383,27 +383,13 @@ export function getSyncedAllOf(data, schema, getRef) {
 
 export function getSyncedOneOf(data, schema, getRef) {
     let index = findMatchingSubschemaIndex(data, schema, getRef, 'oneOf');
-    let subschema = schema['oneOf'][index];
-
-    let syncFunc = getSyncFunc(getSchemaType(subschema));
-
-    if (syncFunc)
-        return syncFunc(data, subschema, getRef);
-
-    return data;
+    return getSyncedData(data, schema.oneOf[index], getRef);
 }
 
 
 export function getSyncedAnyOf(data, schema, getRef) {
     let index = findMatchingSubschemaIndex(data, schema, getRef, 'anyOf');
-    let subschema = schema['anyOf'][index];
-
-    let syncFunc = getSyncFunc(getSchemaType(subschema));
-
-    if (syncFunc)
-        return syncFunc(data, subschema, getRef);
-
-    return data;
+    return getSyncedData(data, schema.anyOf[index], getRef);
 }
 
 
@@ -516,8 +502,8 @@ export function dataObjectMatchesSchema(data, subschema) {
     let subSchemaKeys = getKeyword(subschema, 'properties', 'keys', {});
 
     // check if all keys in the schema are present in the data
-    keyset1 = new Set(Object.keys(data));
-    keyset2 = new Set(Object.keys(subSchemaKeys));
+    const keyset1 = new Set(Object.keys(data));
+    const keyset2 = new Set(Object.keys(subSchemaKeys));
 
     if (subschema.hasOwnProperty('additionalProperties')) {
         // subSchemaKeys must be a subset of data
